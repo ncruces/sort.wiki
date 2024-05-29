@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>quick: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/ncruces/sort/quick/sort.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Package quick implements Tony Hoare's Quicksort and Quickselect.
+//
+// This package avoids quadratic behavior by using Median-of-medians
+// when a bad pivot is detected.
+package quick
+
+import "cmp"
+
+const (
+        minLen    = 32 // at least 1
+        minK      = 4  // at least 1
+        minRatio  = 16 // at least 4
+        minMedian = 20 // at least 20
+)
+
+// Sort uses the Quicksort algorithm to sort a slice.
+// It uses O(n·log(n)) time and O(log(n)) space.
+func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
+        // We could check for len(s) &gt; 1, and use Quicksort all the way down.
+        // In practise, Insertion sort performs better at small sizes.
+        for len(s) &gt; minLen </span><span class="cov8" title="1">{
+                p := partition(s)
+                Sort(s[:p])
+                s = s[p:]
+        }</span>
+        <span class="cov8" title="1">insertion(s)</span>
+}
+
+// SortFirst uses the Quickselect and Quicksort algorithms to sort the first k elements of a slice.
+// It uses O(n + k·log(k)) time and O(log(n)) space.
+func SortFirst[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
+        // This does a bounds check before making any changes to the slice.
+        _ = s[:k]
+
+        // We could check for len(s) &gt; 1, and use Quickselect all the way down.
+        // In practise, Selection sort performs better for small k.
+        for k &gt; minK </span><span class="cov8" title="1">{
+                p := partition(s)
+                if p &gt; k </span><span class="cov8" title="1">{
+                        s = s[:p]
+                }</span> else<span class="cov8" title="1"> {
+                        Sort(s[:p])
+                        s = s[p:]
+                        k -= p
+                }</span>
+        }
+        <span class="cov8" title="1">selection(s, k)</span>
+}
+
+// Select uses the Quickselect algorithm to find element k of the slice,
+// partially sorting the slice around, and returning, s[k].
+// It uses O(n) time and O(log(n)) space.
+func Select[T cmp.Ordered](s []T, k int) T <span class="cov8" title="1">{
+        // This does a bounds check before making any changes to the slice.
+        _ = s[k]
+
+        // We could check for len(s) &gt; 1, and use Quickselect all the way down.
+        // In practise, Selection sort performs better for small k.
+        for k &gt;= minK </span><span class="cov8" title="1">{
+                p := partition(s)
+                if p &gt; k </span><span class="cov8" title="1">{
+                        s = s[:p]
+                }</span> else<span class="cov8" title="1"> {
+                        s = s[p:]
+                        k -= p
+                }</span>
+        }
+        <span class="cov8" title="1">selection(s, k+1)
+        return s[k]</span>
+}
+
+// Partition is the core of the Quicksort and Quickselect algorithms.
+// This version uses the middle element as a pivot,
+// producing an optimal partition in many common cases.
+// If this turns out to be a terrible choice,
+// Median-of-medians is used to select a good pivot.
+// It uses O(n) time and O(log(n)) space.
+func partition[T cmp.Ordered](s []T) int <span class="cov8" title="1">{
+        r := len(s) - 1
+        p := s[r/2]
+</span>retry:
+        <span class="cov8" title="1">i := 0
+        j := r
+        for </span><span class="cov8" title="1">{
+                for i &lt; r &amp;&amp; cmp.Less(s[i], p) </span><span class="cov8" title="1">{
+                        i++
+                }</span>
+                <span class="cov8" title="1">for j &gt; 0 &amp;&amp; cmp.Less(p, s[j]) </span><span class="cov8" title="1">{
+                        j--
+                }</span>
+                <span class="cov8" title="1">if i &gt; j </span><span class="cov8" title="1">{
+                        if badPartition(i, r) </span><span class="cov8" title="1">{
+                                p = medianOfMedians(s)
+                                goto retry</span>
+                        }
+                        <span class="cov8" title="1">return i</span>
+                }
+                <span class="cov8" title="1">s[i], s[j] = s[j], s[i]
+                i++
+                j--</span>
+        }
+}
+
+// Insertion sort is used as the base case for Quicksort.
+// It uses O(n²) time and O(1) space (used for small n).
+func insertion[T cmp.Ordered](s []T) <span class="cov8" title="1">{
+        for i, p := range s </span><span class="cov8" title="1">{
+                for i &gt; 0 &amp;&amp; cmp.Less(p, s[i-1]) </span><span class="cov8" title="1">{
+                        s[i] = s[i-1]
+                        i--
+                }</span>
+                <span class="cov8" title="1">s[i] = p</span>
+        }
+}
+
+// Selection sort is used as the base case for Quickselect.
+// It uses O(n·k) time and O(1) space (used for small k).
+func selection[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
+        for i, p := range s[:k] </span><span class="cov8" title="1">{
+                m := i
+                for j, q := range s[i:] </span><span class="cov8" title="1">{
+                        if cmp.Less(q, p) </span><span class="cov8" title="1">{
+                                m = i + j
+                                p = q
+                        }</span>
+                }
+                <span class="cov8" title="1">s[i], s[m] = s[m], s[i]</span>
+        }
+}
+
+// BadPartition identifies terrible partitions.
+// To ensure termination, a bad pivot must lie
+// outside the middle 50% of the slice.
+func badPartition(i, r int) bool <span class="cov8" title="1">{
+        b := r / minRatio
+        return b &gt; minMedian &amp;&amp; !(b &lt; i &amp;&amp; i &lt; r-b)
+}</span>
+
+// MedianOfMedians selects a good pivot for partition.
+// A good pivot lies in the middle 40% of the slice.
+// It uses O(n) time and O(log(n)) space.
+func medianOfMedians[T cmp.Ordered](s []T) T <span class="cov8" title="1">{
+        m := 0
+        for i := 0; i+5 &lt; len(s); i += 5 </span><span class="cov8" title="1">{
+                insertion(s[i : i+5])
+                s[m], s[i+2] = s[i+2], s[m]
+                m++
+        }</span>
+        <span class="cov8" title="1">if m &lt; 2 </span><span class="cov8" title="1">{
+                return s[0]
+        }</span>
+        <span class="cov8" title="1">return Select(s[:m], m/2)</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
