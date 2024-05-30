@@ -80,8 +80,9 @@ import "cmp"
 const (
         minLen    = 32 // at least 1
         minK      = 4  // at least 1
+        minMed3   = 32 // at least 1
         minRatio  = 16 // at least 4
-        minMedian = 20 // at least 20
+        minMedMed = 20 // at least 20
 )
 
 // Sort uses the Quicksort algorithm to sort a slice.
@@ -91,9 +92,15 @@ func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
         // In practise, Insertion sort performs better at small sizes.
         for len(s) &gt; minLen </span><span class="cov8" title="1">{
                 p := partition(s)
-                Sort(s[:p])
-                s = s[p:]
-        }</span>
+                // Recursing into the smaller side conserves stack space.
+                if p &gt; len(s)/2 </span><span class="cov8" title="1">{
+                        Sort(s[p:])
+                        s = s[:p]
+                }</span> else<span class="cov8" title="1"> {
+                        Sort(s[:p])
+                        s = s[p:]
+                }</span>
+        }
         <span class="cov8" title="1">insertion(s)</span>
 }
 
@@ -148,18 +155,35 @@ func Select[T cmp.Ordered](s []T, k int) T <span class="cov8" title="1">{
 // It uses O(n) time and O(log(n)) space.
 func partition[T cmp.Ordered](s []T) int <span class="cov8" title="1">{
         r := len(s) - 1
-        p := s[r/2]
+        // For large r, sort 3 elements,
+        // and use their median as a pivot.
+        if r &gt;= minMed3 </span><span class="cov8" title="1">{
+                if cmp.Less(s[r], s[0]) </span><span class="cov8" title="1">{
+                        s[0], s[r] = s[r], s[0]
+                }</span>
+                <span class="cov8" title="1">if cmp.Less(s[r/2], s[0]) </span><span class="cov8" title="1">{
+                        s[0], s[r/2] = s[r/2], s[0]
+                }</span>
+                <span class="cov8" title="1">if cmp.Less(s[r], s[r/2]) </span><span class="cov8" title="1">{
+                        s[r], s[r/2] = s[r/2], s[r]
+                }</span>
+        }
+        <span class="cov8" title="1">p := s[r/2]
 </span>retry:
         <span class="cov8" title="1">i := 0
         j := r
         for </span><span class="cov8" title="1">{
                 for i &lt; r &amp;&amp; cmp.Less(s[i], p) </span><span class="cov8" title="1">{
-                        i++
+                        i += 1
                 }</span>
                 <span class="cov8" title="1">for j &gt; 0 &amp;&amp; cmp.Less(p, s[j]) </span><span class="cov8" title="1">{
-                        j--
+                        j -= 1
                 }</span>
                 <span class="cov8" title="1">if i &gt; j </span><span class="cov8" title="1">{
+                        // If p produces a bad partition use Median-of-medians
+                        // to select a better pivot.
+                        // Median-of-medians produces a good enough pivot that
+                        // this happens only once.
                         if badPartition(i, r) </span><span class="cov8" title="1">{
                                 p = medianOfMedians(s)
                                 goto retry</span>
@@ -167,8 +191,8 @@ func partition[T cmp.Ordered](s []T) int <span class="cov8" title="1">{
                         <span class="cov8" title="1">return i</span>
                 }
                 <span class="cov8" title="1">s[i], s[j] = s[j], s[i]
-                i++
-                j--</span>
+                i += 1
+                j -= 1</span>
         }
 }
 
@@ -178,7 +202,7 @@ func insertion[T cmp.Ordered](s []T) <span class="cov8" title="1">{
         for i, p := range s </span><span class="cov8" title="1">{
                 for i &gt; 0 &amp;&amp; cmp.Less(p, s[i-1]) </span><span class="cov8" title="1">{
                         s[i] = s[i-1]
-                        i--
+                        i -= 1
                 }</span>
                 <span class="cov8" title="1">s[i] = p</span>
         }
@@ -188,24 +212,16 @@ func insertion[T cmp.Ordered](s []T) <span class="cov8" title="1">{
 // It uses O(n·k) time and O(1) space (used for small k).
 func selection[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
         for i, p := range s[:k] </span><span class="cov8" title="1">{
-                m := i
+                m := 0
                 for j, q := range s[i:] </span><span class="cov8" title="1">{
                         if cmp.Less(q, p) </span><span class="cov8" title="1">{
-                                m = i + j
+                                m = j
                                 p = q
                         }</span>
                 }
-                <span class="cov8" title="1">s[i], s[m] = s[m], s[i]</span>
+                <span class="cov8" title="1">s[i], s[m+i] = s[m+i], s[i]</span>
         }
 }
-
-// BadPartition identifies terrible partitions.
-// To ensure termination, a bad pivot must lie
-// outside the middle 50% of the slice.
-func badPartition(i, r int) bool <span class="cov8" title="1">{
-        b := r / minRatio
-        return b &gt; minMedian &amp;&amp; !(b &lt; i &amp;&amp; i &lt; r-b)
-}</span>
 
 // MedianOfMedians selects a good pivot for partition.
 // A good pivot lies in the middle 40% of the slice.
@@ -213,15 +229,26 @@ func badPartition(i, r int) bool <span class="cov8" title="1">{
 func medianOfMedians[T cmp.Ordered](s []T) T <span class="cov8" title="1">{
         m := 0
         for i := 0; i+5 &lt; len(s); i += 5 </span><span class="cov8" title="1">{
+                // Sort groups of 5 elements and move their medians
+                // to the start of the list.
                 insertion(s[i : i+5])
                 s[m], s[i+2] = s[i+2], s[m]
-                m++
+                m += 1
         }</span>
         <span class="cov8" title="1">if m &lt; 2 </span><span class="cov8" title="1">{
                 return s[0]
         }</span>
+        // Use Quickselect to find the median-of-medians.
         <span class="cov8" title="1">return Select(s[:m], m/2)</span>
 }
+
+// BadPartition identifies terrible partitions.
+// To ensure termination, a bad pivot must lie
+// outside the middle 50% of the slice.
+func badPartition(i, r int) bool <span class="cov8" title="1">{
+        b := r / minRatio
+        return b &gt; minMedMed &amp;&amp; !(b &lt; i &amp;&amp; i &lt; r-b)
+}</span>
 </pre>
 		
 		</div>
