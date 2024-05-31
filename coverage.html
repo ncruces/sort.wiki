@@ -3,7 +3,7 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-		<title>quick: Go Coverage Report</title>
+		<title>heap: Go Coverage Report</title>
 		<style>
 			body {
 				background: black;
@@ -55,7 +55,9 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/ncruces/sort/quick/sort.go (100.0%)</option>
+				<option value="file0">github.com/ncruces/sort/heap/heap.go (100.0%)</option>
+				
+				<option value="file1">github.com/ncruces/sort/quick/quick.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -69,7 +71,69 @@
 		</div>
 		<div id="content">
 		
-		<pre class="file" id="file0" style="display: none">// Package quick implements Tony Hoare's Quicksort and Quickselect.
+		<pre class="file" id="file0" style="display: none">// Package heap implements Floyd's bottom-up Heapsort.
+package heap
+
+import "cmp"
+
+// Sort uses the Heapsort algorithm to sort a slice.
+// It uses O(n·log(n)) time and O(1) space.
+func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
+        heapify(s)
+
+        m := len(s)
+        for m &gt; 1 </span><span class="cov8" title="1">{
+                m -= 1
+                s[0], s[m] = s[m], s[0]
+                siftDown(s[:m], 0)
+        }</span>
+}
+
+// Heapify rearranges a slice into a binary max-heap.
+// It uses O(n) time and O(1) space.
+func heapify[T cmp.Ordered](s []T) <span class="cov8" title="1">{
+        for i := len(s)/2 - 1; i &gt;= 0; i -= 1 </span><span class="cov8" title="1">{
+                siftDown(s, i)
+        }</span>
+}
+
+// SiftDown is the core of the Heapsort algorithm.
+// It constructs binary heaps out of smaller heaps.
+// It uses O(log(n)) time and O(1) space.
+func siftDown[T cmp.Ordered](s []T, i int) <span class="cov8" title="1">{
+        j := minSearch(s, i)
+        for cmp.Less(s[j], s[i]) </span><span class="cov8" title="1">{
+                j = (j - 1) / 2
+        }</span>
+        <span class="cov8" title="1">for j &gt; i </span><span class="cov8" title="1">{
+                s[j], s[i] = s[i], s[j]
+                j = (j - 1) / 2
+        }</span>
+}
+
+// MinSearch searches for the leaf where
+// the minimum possible value would be placed.
+// It uses O(log(n)) time and O(1) space.
+func minSearch[T cmp.Ordered](s []T, j int) int <span class="cov8" title="1">{
+        for </span><span class="cov8" title="1">{
+                l := 2*j + 1
+                r := 2*j + 2
+                switch </span>{
+                case r &gt; len(s):<span class="cov8" title="1">
+                        return j</span>
+                case r == len(s):<span class="cov8" title="1">
+                        return l</span>
+                }
+                <span class="cov8" title="1">if cmp.Less(s[l], s[r]) </span><span class="cov8" title="1">{
+                        j = r
+                }</span> else<span class="cov8" title="1"> {
+                        j = l
+                }</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">// Package quick implements Tony Hoare's Quicksort and Quickselect.
 //
 // This package avoids quadratic behavior by using Median-of-medians
 // when a bad pivot is detected.
