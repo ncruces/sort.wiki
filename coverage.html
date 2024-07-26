@@ -251,8 +251,7 @@ func partition[T cmp.Ordered](s []T) int <span class="cov8" title="1">{
         <span class="cov8" title="1">return i</span>
 }
 
-// Partition is the core of the Quicksort and Quickselect algorithms.
-// This bit implents the Hoare's partition scheme (not Lomuto).
+// HoarePartition implements Hoare's partition scheme (not Lomuto).
 // Hoare's partition handles repeated elements nicely.
 func hoarePartition[T cmp.Ordered](s []T, p T) int <span class="cov8" title="1">{
         r := len(s) - 1
