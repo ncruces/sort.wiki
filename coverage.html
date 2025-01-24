@@ -189,6 +189,16 @@ func SortFirst[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
         <span class="cov8" title="1">selection(s, k)</span>
 }
 
+// SortLast uses the Quickselect and Quicksort algorithms to sort the last k elements of a slice.
+// It uses O(n + k·log(k)) time and O(log(n)) space.
+func SortLast[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
+        if k != 0 </span><span class="cov8" title="1">{
+                n := len(s) - k
+                Select(s, n)
+                Sort(s[n+1:])
+        }</span>
+}
+
 // Select uses the Quickselect algorithm to find element k of the slice,
 // partially sorting the slice around, and returning, s[k].
 // It uses O(n) time and O(log(n)) space.
