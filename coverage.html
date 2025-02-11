@@ -59,6 +59,8 @@
 				
 				<option value="file1">github.com/ncruces/sort/quick/quick.go (100.0%)</option>
 				
+				<option value="file2">github.com/ncruces/sort/shell/shell.go (100.0%)</option>
+				
 				</select>
 			</div>
 			<div id="legend">
@@ -335,6 +337,55 @@ func sort3[T cmp.Ordered](s []T, i, j, k int) <span class="cov8" title="1">{
                 if cmp.Less(s[j], s[i]) </span><span class="cov8" title="1">{
                         s[i], s[j] = s[j], s[i]
                 }</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">// Package shell implements Shellsort.
+package shell
+
+import "cmp"
+
+// Sort uses the Shellsort algorithm to sort a slice.
+func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
+        tokuda := [...]int{
+                1147718700,
+                510097200,
+                226709866,
+                100759940,
+                44782196,
+                19903198,
+                8845866,
+                3931496,
+                1747331,
+                776591,
+                345152,
+                153401,
+                68178,
+                30301,
+                13467,
+                5985,
+                2660,
+                1182,
+                525,
+                233,
+                103,
+                46,
+                20,
+                9,
+                4,
+                1,
+        }
+
+        for _, gap := range tokuda </span><span class="cov8" title="1">{
+                for i := gap; i &lt; len(s); i += 1 </span><span class="cov8" title="1">{
+                        j, p := i, s[i]
+                        for j &gt;= gap &amp;&amp; cmp.Less(p, s[j-gap]) </span><span class="cov8" title="1">{
+                                s[j] = s[j-gap]
+                                j -= gap
+                        }</span>
+                        <span class="cov8" title="1">s[j] = p</span>
+                }
         }
 }
 </pre>
