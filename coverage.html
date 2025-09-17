@@ -245,8 +245,9 @@ func partition[T cmp.Ordered](s []T) int <span class="cov8" title="1">{
         <span class="cov8" title="1">p := s[r/2]
         i := hoarePartition(s, p)
 
-        // For really large r, check if the pivot was bad,
-        // and use median-of-ninthers to pick a better one.
+        // For really large r, check if the partition was bad,
+        // use median-of-ninthers to pick a better pivot,
+        // and try again.
         if r &gt;= minMedNin </span><span class="cov8" title="1">{
                 b := r / minRatio
                 if !(b &lt; i &amp;&amp; i &lt; r-b) </span><span class="cov8" title="1">{
@@ -341,43 +342,16 @@ func sort3[T cmp.Ordered](s []T, i, j, k int) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file2" style="display: none">// Package shell implements Shellsort with Tokuda's sequence.
+		<pre class="file" id="file2" style="display: none">// Package shell implements Shellsort with the
+// Gonnet &amp; Baeza-Yates gap sequence.
 package shell
 
 import "cmp"
 
 // Sort uses the Shellsort algorithm to sort a slice.
 func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
-        tokuda := [...]int{
-                1147718700,
-                510097200,
-                226709866,
-                100759940,
-                44782196,
-                19903198,
-                8845866,
-                3931496,
-                1747331,
-                776591,
-                345152,
-                153401,
-                68178,
-                30301,
-                13467,
-                5985,
-                2660,
-                1182,
-                525,
-                233,
-                103,
-                46,
-                20,
-                9,
-                4,
-                1,
-        }
-
-        for _, gap := range tokuda </span><span class="cov8" title="1">{
+        for gap := len(s); gap &gt; 1; </span><span class="cov8" title="1">{
+                gap = int(max(1, (uint64(gap)*5-1)/11))
                 for i := gap; i &lt; len(s); i += 1 </span><span class="cov8" title="1">{
                         j, p := i, s[i]
                         for j &gt;= gap &amp;&amp; cmp.Less(p, s[j-gap]) </span><span class="cov8" title="1">{
