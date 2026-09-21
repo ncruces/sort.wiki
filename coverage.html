@@ -80,13 +80,13 @@ import "cmp"
 
 // Sort uses the Heapsort algorithm to sort a slice.
 // It uses O(n·log(n)) time and O(1) space.
-func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
-        heapify(s)
-
-        m := len(s)
-        for </span><span class="cov8" title="1">{
-                if m--; m &lt;= 0 </span><span class="cov8" title="1">{
-                        break</span>
+func Sort[T cmp.Ordered](s []T) {
+        <span class="cov8" title="1">heapify(s)
+</span>
+        <span class="cov8" title="1">m := len(s)
+        for </span>{
+                <span class="cov8" title="1">if m--; m &lt;= 0 </span>{
+                        <span class="cov8" title="1">break</span>
                 }
                 <span class="cov8" title="1">s[0], s[m] = s[m], s[0]
                 siftDown(s[:m], 0)</span>
@@ -95,16 +95,16 @@ func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
 
 // SortLast uses the Heapsort algorithm to sort the last k elements of a slice.
 // It uses O(n + k·log(n)) time and O(1) space.
-func SortLast[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
+func SortLast[T cmp.Ordered](s []T, k int) {
         // This does a bounds check before making any changes to the slice.
-        _ = s[len(s)-k:]
-
-        heapify(s)
-
-        m := len(s)
-        for range k </span><span class="cov8" title="1">{
-                if m--; m &lt;= 0 </span><span class="cov8" title="1">{
-                        break</span>
+        <span class="cov8" title="1">_ = s[len(s)-k:]
+</span>
+        <span class="cov8" title="1">heapify(s)
+</span>
+        <span class="cov8" title="1">m := len(s)
+        for range k </span>{
+                <span class="cov8" title="1">if m--; m &lt;= 0 </span>{
+                        <span class="cov8" title="1">break</span>
                 }
                 <span class="cov8" title="1">s[0], s[m] = s[m], s[0]
                 siftDown(s[:m], 0)</span>
@@ -113,46 +113,46 @@ func SortLast[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
 
 // Heapify rearranges a slice into a binary max-heap.
 // It uses O(n) time and O(1) space.
-func heapify[T cmp.Ordered](s []T) <span class="cov8" title="1">{
-        for i := len(s)/2 - 1; i &gt;= 0; i -= 1 </span><span class="cov8" title="1">{
-                siftDown(s, i)
-        }</span>
+func heapify[T cmp.Ordered](s []T) {
+        <span class="cov8" title="1">for i := len(s)/2 - 1; i &gt;= 0; i -= 1 </span>{
+                <span class="cov8" title="1">siftDown(s, i)
+</span>        }
 }
 
 // SiftDown is the core of the Heapsort algorithm.
 // It constructs binary heaps out of smaller heaps.
 // It uses O(log(n)) time and O(1) space.
-func siftDown[T cmp.Ordered](s []T, i int) <span class="cov8" title="1">{
-        t := s[i]
+func siftDown[T cmp.Ordered](s []T, i int) {
+        <span class="cov8" title="1">t := s[i]
         j := minSearch(s, i)
-        for cmp.Less(s[j], t) </span><span class="cov8" title="1">{
+        for cmp.Less(s[j], t) </span>{
+                <span class="cov8" title="1">j = (j - 1) / 2
+</span>        }
+        <span class="cov8" title="1">for j &gt; i </span>{
+                <span class="cov8" title="1">s[j], t = t, s[j]
                 j = (j - 1) / 2
-        }</span>
-        <span class="cov8" title="1">for j &gt; i </span><span class="cov8" title="1">{
-                s[j], t = t, s[j]
-                j = (j - 1) / 2
-        }</span>
+</span>        }
         <span class="cov8" title="1">s[i] = t</span>
 }
 
 // MinSearch searches for the leaf where
 // the minimum possible value would be placed.
 // It uses O(log(n)) time and O(1) space.
-func minSearch[T cmp.Ordered](s []T, j int) int <span class="cov8" title="1">{
-        for </span><span class="cov8" title="1">{
-                l := 2*j + 1
+func minSearch[T cmp.Ordered](s []T, j int) int {
+        <span class="cov8" title="1">for </span>{
+                <span class="cov8" title="1">l := 2*j + 1
                 r := 2*j + 2
                 switch </span>{
-                case r &gt; len(s):<span class="cov8" title="1">
-                        return j</span>
-                case r == len(s):<span class="cov8" title="1">
-                        return l</span>
+                case r &gt; len(s):
+                        <span class="cov8" title="1">return j</span>
+                case r == len(s):
+                        <span class="cov8" title="1">return l</span>
                 }
-                <span class="cov8" title="1">if cmp.Less(s[l], s[r]) </span><span class="cov8" title="1">{
-                        j = r
-                }</span> else<span class="cov8" title="1"> {
-                        j = l
-                }</span>
+                <span class="cov8" title="1">if cmp.Less(s[l], s[r]) </span>{
+                        <span class="cov8" title="1">j = r
+</span>                } else {
+                        <span class="cov8" title="1">j = l
+</span>                }
         }
 }
 </pre>
@@ -163,83 +163,96 @@ func minSearch[T cmp.Ordered](s []T, j int) int <span class="cov8" title="1">{
 // when a bad pivot is detected.
 package quick
 
-import "cmp"
+import (
+        "cmp"
+        "slices"
+)
 
 const (
         minLen    = 32 // at least 1
         minK      = 4  // at least 1
         minMed3   = 32
         minRatio  = 16 // at least 1
+        minSorted = minLen * 4
         minMedNin = minRatio * 9
 )
 
 // Sort uses the Quicksort algorithm to sort a slice.
 // It uses O(n·log(n)) time and O(log(n)) space.
-func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
+func Sort[T cmp.Ordered](s []T) {
         // We could check for len(s) &gt; 1, and use Quicksort all the way down.
         // In practise, Insertion sort performs better at small sizes.
-        for len(s) &gt; minLen </span><span class="cov8" title="1">{
-                p := partition(s)
+        <span class="cov8" title="1">for len(s) &gt; minLen </span>{
+                <span class="cov8" title="1">p, ok := partition(s)
+                if ok </span>{
+                        <span class="cov8" title="1">return
+</span>                }
                 // Recursing into the smaller side conserves stack space.
-                if p &gt; len(s)/2 </span><span class="cov8" title="1">{
-                        Sort(s[p:])
+                <span class="cov8" title="1">if p &gt; len(s)/2 </span>{
+                        <span class="cov8" title="1">Sort(s[p:])
                         s = s[:p]
-                }</span> else<span class="cov8" title="1"> {
-                        Sort(s[:p])
+</span>                } else {
+                        <span class="cov8" title="1">Sort(s[:p])
                         s = s[p:]
-                }</span>
+</span>                }
         }
         <span class="cov8" title="1">insertion(s)</span>
 }
 
 // SortFirst uses the Quickselect and Quicksort algorithms to sort the first k elements of a slice.
 // It uses O(n + k·log(k)) time and O(log(n)) space.
-func SortFirst[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
+func SortFirst[T cmp.Ordered](s []T, k int) {
         // This does a bounds check before making any changes to the slice.
-        _ = s[:k]
-
+        <span class="cov8" title="1">_ = s[:k]
+</span>
         // We could check for len(s) &gt; 1, and use Quickselect all the way down.
         // In practise, Selection sort performs better for small k.
-        for k &gt; minK </span><span class="cov8" title="1">{
-                p := partition(s)
-                if p &gt; k </span><span class="cov8" title="1">{
-                        s = s[:p]
-                }</span> else<span class="cov8" title="1"> {
-                        Sort(s[:p])
+        <span class="cov8" title="1">for k &gt; minK </span>{
+                <span class="cov8" title="1">p, ok := partition(s)
+                if ok </span>{
+                        <span class="cov8" title="1">return
+</span>                }
+                <span class="cov8" title="1">if p &gt; k </span>{
+                        <span class="cov8" title="1">s = s[:p]
+</span>                } else {
+                        <span class="cov8" title="1">Sort(s[:p])
                         s = s[p:]
                         k -= p
-                }</span>
+</span>                }
         }
         <span class="cov8" title="1">selection(s, k)</span>
 }
 
 // SortLast uses the Quickselect and Quicksort algorithms to sort the last k elements of a slice.
 // It uses O(n + k·log(k)) time and O(log(n)) space.
-func SortLast[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
-        if k != 0 </span><span class="cov8" title="1">{
-                n := len(s) - k
+func SortLast[T cmp.Ordered](s []T, k int) {
+        <span class="cov8" title="1">if k != 0 </span>{
+                <span class="cov8" title="1">n := len(s) - k
                 Select(s, n)
                 Sort(s[n+1:])
-        }</span>
+</span>        }
 }
 
 // Select uses the Quickselect algorithm to find element k of the slice,
 // partially sorting the slice around, and returning, s[k].
 // It uses O(n) time and O(log₉(n)) space.
-func Select[T cmp.Ordered](s []T, k int) T <span class="cov8" title="1">{
+func Select[T cmp.Ordered](s []T, k int) T {
         // This does a bounds check before making any changes to the slice.
-        _ = s[k]
-
+        <span class="cov8" title="1">_ = s[k]
+</span>
         // We could check for len(s) &gt; 1, and use Quickselect all the way down.
         // In practise, Selection sort performs better for small k.
-        for k &gt;= minK </span><span class="cov8" title="1">{
-                p := partition(s)
-                if p &gt; k </span><span class="cov8" title="1">{
-                        s = s[:p]
-                }</span> else<span class="cov8" title="1"> {
-                        s = s[p:]
+        <span class="cov8" title="1">for k &gt;= minK </span>{
+                <span class="cov8" title="1">p, ok := partition(s)
+                if ok </span>{
+                        <span class="cov8" title="1">return s[k]
+</span>                }
+                <span class="cov8" title="1">if p &gt; k </span>{
+                        <span class="cov8" title="1">s = s[:p]
+</span>                } else {
+                        <span class="cov8" title="1">s = s[p:]
                         k -= p
-                }</span>
+</span>                }
         }
         <span class="cov8" title="1">selection(s, k+1)
         return s[k]</span>
@@ -253,48 +266,50 @@ func Select[T cmp.Ordered](s []T, k int) T <span class="cov8" title="1">{
 // If it turns out to be a really bad choice,
 // use median-of-ninthers to select a better pivot.
 // It uses O(n) time and O(log₉(n)) space.
-func partition[T cmp.Ordered](s []T) int <span class="cov8" title="1">{
-        r := len(s) - 1
-
+func partition[T cmp.Ordered](s []T) (int, bool) {
+        <span class="cov8" title="1">r := len(s) - 1
+</span>
         // For large r, sort 3 elements,
         // and use their median as a pivot.
-        if r &gt;= minMed3 </span><span class="cov8" title="1">{
-                sort3(s, 0, r/2, r)
-        }</span>
+        <span class="cov8" title="1">if r &gt;= minMed3 </span>{
+                <span class="cov8" title="1">sort3(s, 0, r/2, r)
+</span>        }
 
         <span class="cov8" title="1">p := s[r/2]
-        i := hoarePartition(s, p)
-
+        i, ok := hoarePartition(s, p)
+</span>
         // For really large r, check if the partition was bad,
         // use median-of-ninthers to pick a better pivot,
         // and try again.
-        if r &gt;= minMedNin </span><span class="cov8" title="1">{
-                b := r / minRatio
-                if !(b &lt; i &amp;&amp; i &lt; r-b) </span><span class="cov8" title="1">{
-                        p = medianOfNinthers(s)
-                        i = hoarePartition(s, p)
-                }</span>
+        <span class="cov8" title="1">if r &gt;= minMedNin </span>{
+                <span class="cov8" title="1">b := r / minRatio
+                if !(b &lt; i &amp;&amp; i &lt; r-b) </span>{
+                        <span class="cov8" title="1">p = medianOfNinthers(s)
+                        i, _ = hoarePartition(s, p)
+</span>                }
         }
-        <span class="cov8" title="1">return i</span>
+        <span class="cov8" title="1">return i, ok &amp;&amp; r &gt;= minSorted &amp;&amp; slices.IsSorted(s)</span>
 }
 
 // HoarePartition implements Hoare's partition scheme (not Lomuto).
 // Hoare's partition handles repeated elements sensibly.
 // It uses O(n) time and O(1) space.
-func hoarePartition[T cmp.Ordered](s []T, p T) int <span class="cov8" title="1">{
+func hoarePartition[T cmp.Ordered](s []T, p T) (int, bool) {
+        <span class="cov8" title="1">n := 0
         i := 0
         j := len(s) - 1
-        for </span><span class="cov8" title="1">{
-                for cmp.Less(s[i], p) </span><span class="cov8" title="1">{
-                        i += 1
-                }</span>
-                <span class="cov8" title="1">for cmp.Less(p, s[j]) </span><span class="cov8" title="1">{
-                        j -= 1
-                }</span>
-                <span class="cov8" title="1">if i &gt;= j </span><span class="cov8" title="1">{
-                        return j + 1
-                }</span>
+        for </span>{
+                <span class="cov8" title="1">for cmp.Less(s[i], p) </span>{
+                        <span class="cov8" title="1">i += 1
+</span>                }
+                <span class="cov8" title="1">for cmp.Less(p, s[j]) </span>{
+                        <span class="cov8" title="1">j -= 1
+</span>                }
+                <span class="cov8" title="1">if i &gt;= j </span>{
+                        <span class="cov8" title="1">return j + 1, n == 0 || n &gt;= len(s)/2
+</span>                }
                 <span class="cov8" title="1">s[i], s[j] = s[j], s[i]
+                n += 1
                 i += 1
                 j -= 1</span>
         }
@@ -302,26 +317,26 @@ func hoarePartition[T cmp.Ordered](s []T, p T) int <span class="cov8" title="1">
 
 // Insertion sort is used as the base case for Quicksort.
 // It uses O(n²) time and O(1) space (used for small n).
-func insertion[T cmp.Ordered](s []T) <span class="cov8" title="1">{
-        for i, p := range s </span><span class="cov8" title="1">{
-                for i &gt; 0 &amp;&amp; cmp.Less(p, s[i-1]) </span><span class="cov8" title="1">{
-                        s[i] = s[i-1]
+func insertion[T cmp.Ordered](s []T) {
+        <span class="cov8" title="1">for i, p := range s </span>{
+                <span class="cov8" title="1">for i &gt; 0 &amp;&amp; cmp.Less(p, s[i-1]) </span>{
+                        <span class="cov8" title="1">s[i] = s[i-1]
                         i -= 1
-                }</span>
+</span>                }
                 <span class="cov8" title="1">s[i] = p</span>
         }
 }
 
 // Selection sort is used as the base case for Quickselect.
 // It uses O(n·k) time and O(1) space (used for small k).
-func selection[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
-        for i, p := range s[:k] </span><span class="cov8" title="1">{
-                m := 0
-                for j, q := range s[i+1:] </span><span class="cov8" title="1">{
-                        if cmp.Less(q, p) </span><span class="cov8" title="1">{
-                                m = j + 1
+func selection[T cmp.Ordered](s []T, k int) {
+        <span class="cov8" title="1">for i, p := range s[:k] </span>{
+                <span class="cov8" title="1">m := 0
+                for j, q := range s[i+1:] </span>{
+                        <span class="cov8" title="1">if cmp.Less(q, p) </span>{
+                                <span class="cov8" title="1">m = j + 1
                                 p = q
-                        }</span>
+</span>                        }
                 }
                 <span class="cov8" title="1">s[i], s[m+i] = s[m+i], s[i]</span>
         }
@@ -331,33 +346,33 @@ func selection[T cmp.Ordered](s []T, k int) <span class="cov8" title="1">{
 // with the ninthers of 9-tuples taken from the slice,
 // then uses Quickselect to find their median.
 // It uses O(n) time and O(log₉(n)) space.
-func medianOfNinthers[T cmp.Ordered](s []T) T <span class="cov8" title="1">{
-        s = mediansOfTriples(s)
+func medianOfNinthers[T cmp.Ordered](s []T) T {
+        <span class="cov8" title="1">s = mediansOfTriples(s)
         s = mediansOfTriples(s)
         return Select(s, len(s)/2)
-}</span>
+</span>}
 
 // MediansOfTriples returns the middle third of the slice
 // filled with the medians of triples taken from the slice.
 // It uses O(n) time and O(1) space.
-func mediansOfTriples[T cmp.Ordered](s []T) []T <span class="cov8" title="1">{
-        n := len(s) / 3
-        for i := range n </span><span class="cov8" title="1">{
-                sort3(s, i, i+n, i+n+n)
-        }</span>
+func mediansOfTriples[T cmp.Ordered](s []T) []T {
+        <span class="cov8" title="1">n := len(s) / 3
+        for i := range n </span>{
+                <span class="cov8" title="1">sort3(s, i, i+n, i+n+n)
+</span>        }
         <span class="cov8" title="1">return s[n : n+n]</span>
 }
 
 // Sort3 sorts three elements of the slice.
-func sort3[T cmp.Ordered](s []T, i, j, k int) <span class="cov8" title="1">{
-        if cmp.Less(s[j], s[i]) </span><span class="cov8" title="1">{
-                s[i], s[j] = s[j], s[i]
-        }</span>
-        <span class="cov8" title="1">if cmp.Less(s[k], s[j]) </span><span class="cov8" title="1">{
-                s[j], s[k] = s[k], s[j]
-                if cmp.Less(s[j], s[i]) </span><span class="cov8" title="1">{
-                        s[i], s[j] = s[j], s[i]
-                }</span>
+func sort3[T cmp.Ordered](s []T, i, j, k int) {
+        <span class="cov8" title="1">if cmp.Less(s[j], s[i]) </span>{
+                <span class="cov8" title="1">s[i], s[j] = s[j], s[i]
+</span>        }
+        <span class="cov8" title="1">if cmp.Less(s[k], s[j]) </span>{
+                <span class="cov8" title="1">s[j], s[k] = s[k], s[j]
+                if cmp.Less(s[j], s[i]) </span>{
+                        <span class="cov8" title="1">s[i], s[j] = s[j], s[i]
+</span>                }
         }
 }
 </pre>
@@ -369,15 +384,15 @@ package shell
 import "cmp"
 
 // Sort uses the Shellsort algorithm to sort a slice.
-func Sort[T cmp.Ordered](s []T) <span class="cov8" title="1">{
-        for gap := len(s); gap &gt; 1; </span><span class="cov8" title="1">{
-                gap = int(max(1, (uint64(gap)*5-1)/11))
-                for i := gap; i &lt; len(s); i += 1 </span><span class="cov8" title="1">{
-                        j, p := i, s[i]
-                        for j &gt;= gap &amp;&amp; cmp.Less(p, s[j-gap]) </span><span class="cov8" title="1">{
-                                s[j] = s[j-gap]
+func Sort[T cmp.Ordered](s []T) {
+        <span class="cov8" title="1">for gap := len(s); gap &gt; 1; </span>{
+                <span class="cov8" title="1">gap = int(max(1, (uint64(gap)*5-1)/11))
+                for i := gap; i &lt; len(s); i += 1 </span>{
+                        <span class="cov8" title="1">j, p := i, s[i]
+                        for j &gt;= gap &amp;&amp; cmp.Less(p, s[j-gap]) </span>{
+                                <span class="cov8" title="1">s[j] = s[j-gap]
                                 j -= gap
-                        }</span>
+</span>                        }
                         <span class="cov8" title="1">s[j] = p</span>
                 }
         }
