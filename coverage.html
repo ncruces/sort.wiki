@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/ncruces/sort/heap/heap.go (100.0%)</option>
 				
-				<option value="file1">github.com/ncruces/sort/quick/quick.go (85.5%)</option>
+				<option value="file1">github.com/ncruces/sort/quick/quick.go (100.0%)</option>
 				
 				<option value="file2">github.com/ncruces/sort/shell/shell.go (100.0%)</option>
 				
@@ -238,28 +238,28 @@ func SortLast[T cmp.Ordered](s []T, k int) {
 // ParallelSort uses the Quicksort algorithm to sort a slice.
 // It uses O(n·log(n)) work, O(n) span, and O(log(n)) space.
 func ParallelSort[T cmp.Ordered](s []T) {
-        <span class="cov0" title="0">var wg sync.WaitGroup
+        <span class="cov8" title="1">var wg sync.WaitGroup
         defer wg.Wait()
         for len(s) &gt; minLen </span>{
-                <span class="cov0" title="0">p, ok := partition(s)
+                <span class="cov8" title="1">p, ok := partition(s)
                 if ok </span>{
-                        <span class="cov0" title="0">return
+                        <span class="cov8" title="1">return
 </span>                }
-                <span class="cov0" title="0">var x []T
+                <span class="cov8" title="1">var x []T
                 if p &gt; len(s)/2 </span>{
-                        <span class="cov0" title="0">x = s[p:]
+                        <span class="cov8" title="1">x = s[p:]
                         s = s[:p]
 </span>                } else {
-                        <span class="cov0" title="0">x = s[:p]
+                        <span class="cov8" title="1">x = s[:p]
                         s = s[p:]
 </span>                }
-                <span class="cov0" title="0">if len(x) &gt;= minGo </span>{
-                        <span class="cov0" title="0">wg.Go(func() </span>{ <span class="cov0" title="0">ParallelSort(x) }</span>)
+                <span class="cov8" title="1">if len(x) &gt;= minGo </span>{
+                        <span class="cov8" title="1">wg.Go(func() </span>{ <span class="cov8" title="1">ParallelSort(x) }</span>)
                 } else {
-                        <span class="cov0" title="0">Sort(x)
+                        <span class="cov8" title="1">Sort(x)
 </span>                }
         }
-        <span class="cov0" title="0">insertion(s)</span>
+        <span class="cov8" title="1">insertion(s)</span>
 }
 
 // Select uses the Quickselect algorithm to find element k of the slice,
