@@ -236,7 +236,7 @@ func SortLast[T cmp.Ordered](s []T, k int) {
 }
 
 // ParallelSort uses the Quicksort algorithm to sort a slice.
-// It uses O(n·log(n)) time and O(log(n)) space.
+// It uses O(n·log(n)) work, O(n) span, and O(log(n)) space.
 func ParallelSort[T cmp.Ordered](s []T) {
         <span class="cov0" title="0">var wg sync.WaitGroup
         defer wg.Wait()
