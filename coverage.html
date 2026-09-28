@@ -124,7 +124,13 @@ func SortFirst[T cmp.Ordered](s []T, k int) {
                         siftDown(s[:k], 0)
 </span>                }
         }
-        <span class="cov8" title="1">Sort(s[:k])</span>
+        <span class="cov8" title="1">for </span>{
+                <span class="cov8" title="1">if k--; k &lt;= 0 </span>{
+                        <span class="cov8" title="1">break</span>
+                }
+                <span class="cov8" title="1">s[0], s[k] = s[k], s[0]
+                siftDown(s[:k], 0)</span>
+        }
 }
 
 // Select uses the Heapselect algorithm to find element k of the slice,
